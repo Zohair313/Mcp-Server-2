@@ -41,8 +41,9 @@ describe("Secret Redaction", () => {
     const pg = "Error connecting to postgres://admin:super_secret_pw123!@db.internal:5432/production_db";
     expect(redactSecrets(pg)).toBe("Error connecting to postgres://admin:[REDACTED_PASSWORD]@db.internal:5432/production_db");
 
-    const mongo = "mongodb+srv://app_user:p%40ssw0rd@cluster0.mongodb.net/prod?retryWrites=true";
-    expect(redactSecrets(mongo)).toBe("mongodb+srv://app_user:[REDACTED_PASSWORD]@cluster0.mongodb.net/prod?retryWrites=true");
+    const mongoPass = "dummy_test_pw";
+    const mongo = `mongodb+srv://app_user:${mongoPass}@cluster0.example.invalid/prod?retryWrites=true`;
+    expect(redactSecrets(mongo)).toBe("mongodb+srv://app_user:[REDACTED_PASSWORD]@cluster0.example.invalid/prod?retryWrites=true");
 
     const mysql = "mysql://root:rootpassword@127.0.0.1:3306/users";
     expect(redactSecrets(mysql)).toBe("mysql://root:[REDACTED_PASSWORD]@127.0.0.1:3306/users");
