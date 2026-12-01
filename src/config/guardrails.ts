@@ -10,5 +10,5 @@ export const HARD_MAX_LINES = 200;
 export const MAX_ERROR_GROUPS = 5000;
 
 export const SERVER_NAME = "log-triage-mcp";
-export const SERVER_VERSION = "1.0.2";
+export const SERVER_VERSION = "1.0.3";
 export const DEFAULT_LOGS_DIR = path.resolve(process.cwd(), "logs");

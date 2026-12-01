@@ -101,7 +101,7 @@ export function registerSearchLogsTool(server: McpServer, allowedLogsDir: string
         if (!parsed.success) {
           return formatToolError(
             "INVALID_INPUT",
-            `Invalid input arguments: ${parsed.error.errors.map((e) => `${e.path.join(".")}: ${e.message}`).join(", ")}`,
+            `Invalid input arguments: ${parsed.error.issues.map((e) => `${e.path.join(".")}: ${e.message}`).join(", ")}`,
             false,
             parsed.error.format()
           );

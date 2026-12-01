@@ -352,19 +352,19 @@ describe("Deep Unit Testing - Comprehensive Guardrail & Edge Case Suite", () => 
       const listRes = ListLogsInputSchema.safeParse({ unknownProp: "illegal" });
       expect(listRes.success).toBe(false);
       if (!listRes.success) {
-        expect(listRes.error.errors[0].code).toBe("unrecognized_keys");
+        expect(listRes.error.issues[0].code).toBe("unrecognized_keys");
       }
 
       const triageRes = TriageLogInputSchema.safeParse({ filePath: "app.log", illegalKey: 123 });
       expect(triageRes.success).toBe(false);
       if (!triageRes.success) {
-        expect(triageRes.error.errors[0].code).toBe("unrecognized_keys");
+        expect(triageRes.error.issues[0].code).toBe("unrecognized_keys");
       }
 
       const searchRes = SearchLogsInputSchema.safeParse({ query: "term", illegalKey: "val" });
       expect(searchRes.success).toBe(false);
       if (!searchRes.success) {
-        expect(searchRes.error.errors[0].code).toBe("unrecognized_keys");
+        expect(searchRes.error.issues[0].code).toBe("unrecognized_keys");
       }
     });
 
@@ -374,14 +374,14 @@ describe("Deep Unit Testing - Comprehensive Guardrail & Edge Case Suite", () => 
         arguments: { filePath: "dummy.log", maxLines: 0 }
       });
       expect(resLow.isError).toBe(true);
-      expect((resLow.content[0] as any).text).toContain("Number must be greater than or equal to 1");
+      expect((resLow.content[0] as any).text).toContain("expected number to be >=1");
 
       const resHigh = await client.callTool({
         name: "triage_log_file",
         arguments: { filePath: "dummy.log", maxLines: 500 }
       });
       expect(resHigh.isError).toBe(true);
-      expect((resHigh.content[0] as any).text).toContain("Number must be less than or equal to 200");
+      expect((resHigh.content[0] as any).text).toContain("expected number to be <=200");
     });
 
     it("rejects search_across_logs with empty query string via client", async () => {
@@ -390,7 +390,7 @@ describe("Deep Unit Testing - Comprehensive Guardrail & Edge Case Suite", () => 
         arguments: { query: "" }
       });
       expect(res.isError).toBe(true);
-      expect((res.content[0] as any).text).toContain("String must contain at least 1 character");
+      expect((res.content[0] as any).text).toContain("expected string to have >=1 characters");
     });
   });
 });

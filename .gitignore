@@ -1,6 +1,8 @@
 node_modules/
 dist/
 coverage/
+.bla-hardened/
+.blarc
 *.log
 .DS_Store
 Thumbs.db
