@@ -9,6 +9,7 @@ import { registerListLogsTool } from "./tools/listLogs.js";
 import { registerTriageLogTool } from "./tools/triageLog.js";
 import { registerSearchLogsTool } from "./tools/searchLogs.js";
 import { registerTriageGuideResource } from "./resources/triageGuide.js";
+import { runSetupCli } from "./cli/setup.js";
 
 /**
  * Parses CLI arguments for --logs-dir / -d flag.
@@ -56,6 +57,16 @@ export async function createServer(targetLogsDir?: string): Promise<{ server: Mc
  * CLI execution entrypoint.
  */
 async function main() {
+  if (process.argv[2] === "setup") {
+    try {
+      await runSetupCli(process.argv);
+      process.exit(0);
+    } catch (error) {
+      console.error(`[${SERVER_NAME}] Setup error:`, error);
+      process.exit(1);
+    }
+  }
+
   try {
     const { server, resolvedLogsDir } = await createServer();
 

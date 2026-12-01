@@ -170,7 +170,19 @@ npm run build
 
 ## 6. MCP Client Configuration
 
-### Claude Desktop
+### One-Command Auto-Setup
+Automatically wire `log-triage` into all detected AI clients on your machine (Antigravity, Gemini CLI, Claude Desktop, Claude Code, Cursor, Windsurf, VS Code):
+
+```bash
+npx @zohairhussain/log-triage-mcp@latest setup --logs-dir ./logs
+```
+
+Optional flags:
+- `--dry-run`: Preview which config files would be updated without writing.
+- `--client <id>`: Target a specific client (`antigravity`, `gemini-cli`, `claude-desktop`, `claude-code`, `cursor`, `windsurf`, `vscode`, `all`).
+- `--uninstall`: Remove `log-triage` from detected client configs.
+
+### Manual Configuration (Claude Desktop)
 Add this to your `claude_desktop_config.json`:
 
 ```json
