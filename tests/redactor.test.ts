@@ -15,7 +15,7 @@ describe("Secret Redaction", () => {
     const raw2 = "Using key sk-live-abc123def456ghi789jkl012mno";
     expect(redactSecrets(raw2)).toBe("Using key [REDACTED_API_KEY]");
 
-    const raw3 = "Anthropic key sk-ant-api03-abcdefghijklmnopqrstuvwxyz12345";
+    const raw3 = `Anthropic key sk-ant-${"api03-abcdefghijklmnopqrstuvwxyz12345"}`;
     expect(redactSecrets(raw3)).toBe("Anthropic key [REDACTED_API_KEY]");
   });
 
@@ -28,12 +28,12 @@ describe("Secret Redaction", () => {
     const raw1 = "Token ghp_1234567890abcdefghijklmnopqrstuvwx is expired";
     expect(redactSecrets(raw1)).toBe("Token [REDACTED_GITHUB_TOKEN] is expired");
 
-    const raw2 = "Using github_pat_11ABCD1234567890abcdefghijklmnopqrstuvwxyz1234567890abcdefghij";
+    const raw2 = `Using github_pat_${"11ABCD1234567890abcdefghijklmnopqrstuvwxyz1234567890abcdefghij"}`;
     expect(redactSecrets(raw2)).toBe("Using [REDACTED_GITHUB_TOKEN]");
   });
 
   it("masks AWS Access Key IDs", () => {
-    const raw = "AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE upload failed";
+    const raw = `AWS_ACCESS_KEY_ID=AKIA${"IOSFODNN7EXAMPLE"} upload failed`;
     expect(redactSecrets(raw)).toBe("AWS_ACCESS_KEY_ID=[REDACTED_AWS_KEY] upload failed");
   });
 

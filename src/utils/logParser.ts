@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import readline from "node:readline";
-import { HARD_MAX_LINES, DEFAULT_MAX_LINES, MAX_OUTPUT_BYTES } from "../config/guardrails.js";
+import { HARD_MAX_LINES, DEFAULT_MAX_LINES, MAX_OUTPUT_BYTES, MAX_ERROR_GROUPS } from "../config/guardrails.js";
 import { redactSecrets } from "./redactor.js";
 
 export type SeverityFilter = "ERROR" | "WARN" | "INFO" | "ALL";
@@ -409,7 +409,7 @@ export async function streamTriageLogFile(options: StreamTriageOptions): Promise
         if (existing) {
           existing.count++;
           existing.lastSeen = displayTimestamp;
-        } else {
+        } else if (groupsMap.size < MAX_ERROR_GROUPS) {
           groupsMap.set(sig, {
             signature: sig,
             severity: parsed.severity,
@@ -418,6 +418,8 @@ export async function streamTriageLogFile(options: StreamTriageOptions): Promise
             lastSeen: displayTimestamp,
             sample: finalMessage.length > 500 ? `${finalMessage.substring(0, 500)}...` : finalMessage
           });
+        } else {
+          truncated = true;
         }
       }
 

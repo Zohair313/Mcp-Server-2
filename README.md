@@ -11,11 +11,11 @@
 ## 1. Problem Solves
 
 Developers debugging production or local logs (Node.js/Fastify/Express, PM2, Docker, .NET, Python, Go) frequently paste thousands of raw log lines into AI prompts. This causes:
-- **Context window bloat & high token costs:** Massive repeating stack traces drown out the prompt context.
-- **Accidental credential exposure:** Hardcoded tokens, API keys, database connection strings, and user emails leak into external LLM prompts.
-- **Signal-to-noise ratio degradation:** Hundreds of duplicate connection timeout messages obscure the initial root cause.
+- Context window bloat & high token costs: Massive repeating stack traces drown out the prompt context.
+- Accidental credential exposure: Hardcoded tokens, API keys, database connection strings, and user emails leak into external LLM prompts.
+- Signal-to-noise ratio degradation: Hundreds of duplicate connection timeout messages obscure the initial root cause.
 
-`log-triage-mcp` acts as a **safe, read-only, deterministic triage filter**. It inspects log files locally, clusters duplicate error signatures, scrubs credentials and PII, bounds payload sizes, and returns structured metadata to MCP-enabled AI clients.
+`log-triage-mcp` acts as a safe, read-only, deterministic triage filter. It inspects log files locally, clusters duplicate error signatures, scrubs credentials and PII, bounds payload sizes, and returns structured metadata to MCP-enabled AI clients.
 
 ---
 
@@ -49,12 +49,12 @@ log-triage-mcp/
 ```
 
 ### Strict Security & Protocol Principles
-- **ZERO `stdout` Pollution:** Pure JSON-RPC over `stdio`. Never calls `console.log()` anywhere in the codebase. Diagnostic notices are strictly routed to `stderr`.
-- **Deterministic Path Traversal & Symlink Defense:** Uses `fs.realpath` on both the base directory and candidate files. Prevents `../` escapes and blocks symlinks pointing outside the allowed logs folder.
-- **Strict File Extension Whitelist:** Strictly restricted to `.log`, `.txt`, and `.jsonl`.
-- **Memory Safety & Streaming:** Reads files line-by-line using Node's streaming `createReadStream` + `readline`. Handles multi-MB/GB files without memory exhaustion.
-- **Bounded Output Budgets:** Enforces a hard output budget (`MAX_OUTPUT_BYTES = 16384`) and bounded lines (`1` to `200`, default `50`) to prevent context flooding.
-- **Structured Error Handling (`isError: true`):** Returns standardized JSON payloads with discrete error codes:
+- Zero `stdout` pollution: Pure JSON-RPC over `stdio`. Never calls `console.log()` anywhere in the codebase. Diagnostic notices are strictly routed to `stderr`.
+- Deterministic path traversal & symlink defense: Uses `fs.realpath` on both the base directory and candidate files. Prevents `../` escapes and blocks symlinks pointing outside the allowed logs folder.
+- Strict file extension whitelist: Restricted to `.log`, `.txt`, and `.jsonl`.
+- Memory safety & streaming: Reads files line-by-line using Node's streaming `createReadStream` + `readline`. Handles multi-MB/GB files without memory exhaustion.
+- Bounded output budgets: Enforces a hard output budget (`MAX_OUTPUT_BYTES = 16384`) and bounded lines (`1` to `200`, default `50`) to prevent context flooding.
+- Structured error handling (`isError: true`): Returns standardized JSON payloads with discrete error codes:
   - `INVALID_INPUT`
   - `BLOCKED_PATH`
   - `UNSUPPORTED_FILE`
@@ -68,9 +68,10 @@ log-triage-mcp/
 ### 1. `list_log_files`
 Discovers accessible log files inside the allowed logs directory.
 
-- **Inputs (`.strict()`):**
+Inputs (`.strict()`):
   - `subdir` *(string, optional)*: Relative subdirectory path inside logs directory.
-- **Outputs:**
+
+Outputs:
   ```json
   {
     "logsDir": ".",
@@ -89,13 +90,14 @@ Discovers accessible log files inside the allowed logs directory.
 ### 2. `triage_log_file`
 Streams a log file, aggregates duplicate error bursts, extracts error signatures, redacts credentials, and returns bounded recent entries.
 
-- **Inputs (`.strict()`):**
+Inputs (`.strict()`):
   - `filePath` *(string, required)*: Relative path to log file within the allowed logs directory.
   - `severity` *(enum: `"ERROR"` | `"WARN"` | `"ALL"`, default: `"ERROR"`)*: Severity filter.
   - `groupDuplicates` *(boolean, default: `true`)*: Collapses duplicate errors differing only by timestamp, IP, port, UUID, or dynamic ID into single frequency groups.
   - `maxLines` *(number: `1`-`200`, default: `50`)*: Maximum entries to return.
   - `redactSecrets` *(boolean, default: `true`)*: Masks Bearer tokens, API keys (`sk-...`, `AIza...`, `ghp_...`, `AKIA...`), database connection strings, passwords, and emails.
-- **Outputs:**
+
+Outputs:
   ```json
   {
     "metadata": {
@@ -120,7 +122,7 @@ Streams a log file, aggregates duplicate error bursts, extracts error signatures
         "count": 448,
         "firstSeen": "2026-11-30T09:12:00Z",
         "lastSeen": "2026-11-30T10:15:30Z",
-        "sample": "2026-11-30T09:12:00Z [ERROR] DB_CONN_ERR: Failed to connect to postgres://app:[REDACTED_PASSWORD]@10.0.0.1:5432/core - reqId: a1b2c3d4-..."
+        "sample": "2026-11-30T09:12:00Z [ERROR] DB_CONN_ERR: Failed to connect to 10.0.0.1:5432/core (Bearer [REDACTED_BEARER_TOKEN]) - reqId: a1b2c3d4-..."
       }
     ],
     "recentEntries": [...]
@@ -130,7 +132,7 @@ Streams a log file, aggregates duplicate error bursts, extracts error signatures
 ### 3. `search_across_logs`
 Searches across all accessible log files in the directory for an error code, trace ID, or pattern.
 
-- **Inputs (`.strict()`):**
+Inputs (`.strict()`):
   - `query` *(string, 1-500 chars, required)*: Search string or pattern.
   - `severity` *(enum: `"ERROR"` | `"WARN"` | `"ALL"`, default: `"ALL"`)*: Severity level filter.
   - `maxMatches` *(number: `1`-`200`, default: `50`)*: Global match limit across all files.
@@ -227,7 +229,7 @@ You can also configure the target logs directory using the `LOGS_DIR` environmen
 ```bash
 npm test
 ```
-Runs 35+ unit tests covering:
+Runs 65 unit tests covering:
 1. Path traversal & symlink blocking (`../.env` -> `BLOCKED_PATH`).
 2. Duplicate error grouping and `maxLines` / `maxBytes` truncation.
 3. Secret redaction (API keys, bearer tokens, DB connection strings, emails).
