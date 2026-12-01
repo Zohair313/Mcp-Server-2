@@ -1,0 +1,41 @@
+{
+  "name": "@zohairhussain/log-triage-mcp",
+  "version": "1.0.2",
+  "description": "Production-ready Model Context Protocol (MCP) server for safe, read-only log triage, redaction, and summarization",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "log-triage-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest",
+    "start": "node dist/index.js"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "log-triage",
+    "logs",
+    "debugging",
+    "redaction"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "@vitest/coverage-v8": "^3.2.7",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.8"
+  }
+}
